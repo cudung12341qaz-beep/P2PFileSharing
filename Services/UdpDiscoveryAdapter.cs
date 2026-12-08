@@ -13,6 +13,7 @@ public class UdpDiscoveryAdapter : IDiscoveryService
 
     public event Action<List<PeerInfo>>? PeerListUpdated;
     public event Action<string>? Log;
+    public event Action<UdpDiscoveryService>? Started;   // MỚI
 
     public string LocalIp => _adapter?.IpAddress.ToString() ?? "(không có mạng)";
 
@@ -40,7 +41,7 @@ public class UdpDiscoveryAdapter : IDiscoveryService
         udp.OnPeerListChanged += peers => PeerListUpdated?.Invoke(peers);
         udp.OnLog += message => Log?.Invoke(message);
 
-        try { udp.Start(); _udp = udp; }
+        try { udp.Start(); _udp = udp; Started?.Invoke(udp); }   // MỚI
         catch (Exception ex)
         {
             udp.Dispose();

@@ -28,6 +28,7 @@ namespace P2PFileSharing.Network
 
         // Sự kiện ghi log lên giao diện
         public event Action<string>? OnLog;
+        public event Action<UdpDiscoveryService>? Started;
 
         public UdpDiscoveryService(string peerName, int tcpPort, NetworkAdapterOption adapter)
         {

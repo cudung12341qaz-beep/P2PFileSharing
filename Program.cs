@@ -1,5 +1,4 @@
 using P2PFileSharing.Services;
-using P2PFileSharing.Services.Mock;
 
 namespace P2PFileSharing
 {
@@ -10,9 +9,9 @@ namespace P2PFileSharing
         {
             ApplicationConfiguration.Initialize();
 
-            IDiscoveryService discovery = new UdpDiscoveryAdapter();
-            IFileSearchService search = new MockFileSearchService();
-            ITransferService transfer = new MockTransferService();
+            var discovery = new UdpDiscoveryAdapter();
+            var search = new FileSearchAdapter(discovery);
+            var transfer = new TcpTransferAdapter(search.FindByHash);
 
             Application.Run(new MainForm(discovery, search, transfer));
         }
