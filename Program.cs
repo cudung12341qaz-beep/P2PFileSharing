@@ -10,7 +10,7 @@ namespace P2PFileSharing
         {
             ApplicationConfiguration.Initialize();
 
-            IDiscoveryService discovery = new MockDiscoveryService();
+            IDiscoveryService discovery = new UdpDiscoveryAdapter();
             IFileSearchService search = new MockFileSearchService();
             ITransferService transfer = new MockTransferService();
 
