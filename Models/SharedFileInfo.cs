@@ -7,5 +7,6 @@
         public long FileSize { get; set; }
         public int TotalChunks { get; set; }
         public string LocalPath { get; set; } = string.Empty;
+        public List<string> HolderIps { get; set; } = new();
     }
 }

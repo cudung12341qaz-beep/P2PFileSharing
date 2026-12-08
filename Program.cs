@@ -1,17 +1,20 @@
+using P2PFileSharing.Services;
+using P2PFileSharing.Services.Mock;
+
 namespace P2PFileSharing
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+
+            IDiscoveryService discovery = new MockDiscoveryService();
+            IFileSearchService search = new MockFileSearchService();
+            ITransferService transfer = new MockTransferService();
+
+            Application.Run(new MainForm(discovery, search, transfer));
         }
     }
 }
