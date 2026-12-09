@@ -136,7 +136,8 @@ namespace P2PFileSharing.Network
             long fileSize,
             string destinationPath,
             IProgress<int>? progress = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            IProgress<string>? chunkLog = null)
         {
             ArgumentNullException.ThrowIfNull(sources);
             ArgumentException.ThrowIfNullOrWhiteSpace(fileHash);
@@ -178,7 +179,7 @@ namespace P2PFileSharing.Network
                     if (totalChunks > 0)
                     {
                         await DownloadChunksAsync(file, readySources, fileHash, fileSize, totalChunks,
-                            progress, cancellationToken).ConfigureAwait(false);
+                            progress, cancellationToken, chunkLog).ConfigureAwait(false);
                     }
 
                     // Đọc lại tệp ghép từ byte đầu tiên để kiểm tra SHA-256.
@@ -209,7 +210,8 @@ namespace P2PFileSharing.Network
             long fileSize,
             int totalChunks,
             IProgress<int>? progress,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            IProgress<string>? chunkLog)
         {
             var pendingChunks = new ConcurrentQueue<int>();
             for (int index = 0; index < totalChunks; index++)
@@ -267,6 +269,7 @@ namespace P2PFileSharing.Network
                     await file.WriteAsync(chunk, stop.Token).ConfigureAwait(false);
                     readySources.Enqueue(source);
                     writtenChunks++;
+                    chunkLog?.Report($"Đã ghi mảnh #{chunkIndex} từ {source}.");
 
                     int percent = (int)(writtenChunks * 100L / totalChunks);
                     progress?.Report(Math.Min(percent, 99));
