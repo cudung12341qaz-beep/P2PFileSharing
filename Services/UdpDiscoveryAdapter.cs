@@ -41,7 +41,7 @@ public class UdpDiscoveryAdapter : IDiscoveryService
         udp.OnPeerListChanged += peers => PeerListUpdated?.Invoke(peers);
         udp.OnLog += message => Log?.Invoke(message);
 
-        try { udp.Start(); _udp = udp; Started?.Invoke(udp); }   // MỚI
+        try { udp.Start(); _udp = udp; Started?.Invoke(udp); }   
         catch (Exception ex)
         {
             udp.Dispose();
