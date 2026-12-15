@@ -76,18 +76,16 @@ namespace P2PFileSharing.Network
         // Hàm cung cấp cho Thành viên 3 để gửi bản tin UDP đến 1 IP cụ thể
         public async Task SendToPeerAsync(string targetIp, NetworkPacket packet)
         {
-            if (_sendClient == null) return;
+            if (_sendClient == null)
+                throw new InvalidOperationException("Discovery chưa được khởi động.");
 
             packet.SenderPeerId = _myPeerId;
             packet.SenderName = _myPeerName;
             packet.TcpPort = _myTcpPort;
 
             byte[] data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(packet));
-            if (data.Length > AppConfig.MaxUdpPacketBytes)
-            {
-                OnLog?.Invoke($"[Cảnh báo] Gói UDP vượt quá {AppConfig.MaxUdpPacketBytes} bytes, hủy gửi.");
-                return;
-            }
+            if (data.Length >= AppConfig.MaxUdpPacketBytes)
+                throw new InvalidOperationException($"Gói UDP phải nhỏ hơn {AppConfig.MaxUdpPacketBytes} bytes.");
 
             var endpoint = new IPEndPoint(IPAddress.Parse(targetIp), AppConfig.UdpDiscoveryPort);
             await _sendClient.SendAsync(data, data.Length, endpoint);
@@ -103,11 +101,8 @@ namespace P2PFileSharing.Network
             packet.TcpPort = _myTcpPort;
 
             byte[] data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(packet));
-            if (data.Length > AppConfig.MaxUdpPacketBytes)
-            {
-                OnLog?.Invoke($"[Cảnh báo] Gói UDP vượt quá {AppConfig.MaxUdpPacketBytes} bytes, hủy gửi.");
-                return;
-            }
+            if (data.Length >= AppConfig.MaxUdpPacketBytes)
+                throw new InvalidOperationException($"Gói UDP phải nhỏ hơn {AppConfig.MaxUdpPacketBytes} bytes.");
 
             var broadcastEndpoint = new IPEndPoint(_adapter.BroadcastAddress, AppConfig.UdpDiscoveryPort);
             await _sendClient.SendAsync(data, data.Length, broadcastEndpoint);
@@ -143,6 +138,12 @@ namespace P2PFileSharing.Network
                 try
                 {
                     var result = await _receiveClient.ReceiveAsync(token);
+                    if (result.Buffer.Length >= AppConfig.MaxUdpPacketBytes)
+                    {
+                        OnLog?.Invoke($"[Cảnh báo] Bỏ gói UDP có kích thước không nhỏ hơn {AppConfig.MaxUdpPacketBytes} bytes.");
+                        continue;
+                    }
+
                     string json = Encoding.UTF8.GetString(result.Buffer);
                     var packet = JsonSerializer.Deserialize<NetworkPacket>(json);
 

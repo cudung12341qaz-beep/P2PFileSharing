@@ -8,5 +8,7 @@
         public string SenderName { get; set; } = string.Empty;
         public int TcpPort { get; set; }
         public string Payload { get; set; } = string.Empty;
+        public int PartIndex { get; set; }
+        public int PartCount { get; set; }
     }
 }
